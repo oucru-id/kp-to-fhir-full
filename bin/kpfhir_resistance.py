@@ -81,6 +81,10 @@ def withhold_indel_mutations(typing_data):
     return {**typing_data, 'resistance': resistance}, len(mutations) - len(kept)
 
 
+AMPC_GENE = re.compile(r"^(dha|cmy|mox|fox|acc|act|mir|lat|bil|cfe)-\d", re.IGNORECASE)
+OXA1_GENE = re.compile(r"^oxa-1(\.v\d+)?$", re.IGNORECASE)
+
+
 def is_ompk36_loop3_insertion(mutation):
     text = str(mutation).strip()
     return 'ins' in text.lower() or text.upper() in ('GD', 'TD')
@@ -98,6 +102,7 @@ def predict_panel(typing_data, log=None):
     has_flq_gene = has_flq_mutation = False
     has_col_gene = has_col_mutation = False
     has_trimethoprim = False
+    has_ampc = has_oxa1 = False
 
     for gene in resistance.get('detailed_resistance', []):
         gene_name = gene.get('gene', '').lower().replace('^', '').strip()
@@ -123,6 +128,11 @@ def predict_panel(typing_data, log=None):
             has_trimethoprim = True
         if 'colistin' in drug_class or gene_name.startswith('mcr'):
             has_col_gene = True
+        core = re.sub(r"[\^*?]", "", gene.get('gene', '')).strip()
+        if not gene.get('intrinsic', False) and AMPC_GENE.match(core):
+            has_ampc = True
+        if OXA1_GENE.match(core):
+            has_oxa1 = True
 
     for mut in resistance.get('point_mutations', []):
         gene = mut.get('gene', '')
@@ -148,6 +158,11 @@ def predict_panel(typing_data, log=None):
             drug_status["Piperacillin-Tazobactam"] = "Resistant"
     elif has_ompk36 and has_esbl:
         drug_status["Piperacillin-Tazobactam"] = "Resistant"
+    if has_ampc:
+        for drug in ("Cefotaxime", "Ceftazidime", "Amoxicillin-Clavulanate"):
+            drug_status[drug] = "Resistant"
+    if has_oxa1:
+        drug_status["Amoxicillin-Clavulanate"] = "Resistant"
     if has_flq_gene or has_flq_mutation:
         drug_status["Ciprofloxacin"] = "Resistant"
     if has_col_gene or has_col_mutation:

@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2]
+
+- **Plasmid AmpC** (*DHA*, *CMY*, *MOX*, *FOX*, *ACC*, *ACT*, *MIR*, *LAT*, *BIL*, *CFE*) predicts
+  resistance to cefotaxime, ceftazidime and amoxicillin-clavulanate. Cefepime is not affected.
+- **OXA-1** predicts resistance to amoxicillin-clavulanate.
+- `bin/kpfhir_genomic.py` and `bin/assembly_qc.py` are executable again; 2.0.1 stopped at the FHIR
+  genomic step with exit status 126.
+
 ## [2.0.1]
 
 - **Amikacin.** `aac(6')-Ib-cr` no longer predicts amikacin resistance.
