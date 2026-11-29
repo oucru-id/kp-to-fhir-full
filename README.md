@@ -137,24 +137,6 @@ A sample with no row in the patient table gets a genomic bundle only:
 - It is listed as `missing_clinical` in `fhir/bundle/link_summary.tsv`.
 - `--require_clinical` turns that into an error.
 
-### Profiles
-
-- `--fhir_profile generic` (default) emits only HL7 Genomics Reporting IG 3.0.0 content:
-  - the `genomic-report` profile, with LOINC 51969-4 and 81247-9;
-  - SNOMED CT conclusion codes where one exists, otherwise text;
-  - bacterial genes as text, not HGNC codes;
-  - the project CodeSystems in `assets/fhir/` for capsule, O antigen, ST, plasmid and QC codes.
-
-
-### Validation
-
-Every bundle is checked with the HL7 FHIR validator against `hl7.fhir.uv.genomics-reporting#3.0.0`
-and the project CodeSystems in `assets/fhir/`.
-- Results: `fhir/validation/validation_summary.tsv`.
-- Validation runs offline by default (`--fhir_tx_server n/a`), so no codes are sent to a public
-  terminology server. Code checks that need a server are reported as not performed.
-- `--skip_fhir_validation` skips the step.
-
 ### Upload
 
 Upload runs only when `--fhir_server_url` is given. It sends only linked bundles that passed
@@ -167,34 +149,6 @@ nextflow run . -profile docker --input samplesheet.csv --patient_metadata site/p
   --fhir_profile satusehat \
   --fhir_server_url https://<server>/fhir --fhir_auth_url https://<sso>/realms/<realm>
 ```
-
-Further options:
-- `X-Api-Key` header: set the `KPFHIR_API_KEY` secret and add `--fhir_upload_api_key`.
-- `--bundle_request_method POST`: server-assigned-id transactions, with `ifNoneExist` on the NIK.
-- `--external_refs`: maps samples to Patients that already exist on the server.
-- `tools/satusehat/get_access_token.py`: fetches a token for manual tests. It keeps the token in
-  `~/.kpfhir`, not in the repository.
-
-## Configuration
-
-All parameters are described in [nextflow_schema.json](nextflow_schema.json) and listed by
-`nextflow run . --help`.
-
-The most used:
-
-| Parameter | Default | Purpose |
-|---|---|---|
-| `--input` | | samplesheet |
-| `--outdir` | `results` | output folder |
-| `--fhir_profile` | `generic` | `generic` or `satusehat` |
-| `--patient_metadata` | | enables the clinical and link steps |
-| `--performer_org_id` | | performing laboratory, as the genomic report's performer |
-| `--genome_size` | `5.5m` | Flye genome size and Nanopore coverage estimate |
-| `--medaka_model` | `r941_min_sup_g507` | must match the flow cell and basecaller |
-| `--min_nanopore_coverage` | `30` | below this, the report carries a quality warning |
-| `--plasmid_analysis` | `true` | MOB-suite and gene location |
-| `--cgmlst_schema` | | enables cgMLST |
-| `--max_cpus` / `--max_memory` / `--max_time` | `8` / `16 GB` / `24h` | cap on any single task |
 
 ## Output structure
 

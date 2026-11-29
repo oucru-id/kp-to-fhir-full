@@ -98,9 +98,22 @@ def resistant(panel):
     (typing(carbapenemase="KPC-2"),
      ["Amoxicillin-Clavulanate", "Ampicillin", "Cefepime", "Cefotaxime", "Ceftazidime", "Meropenem",
       "Piperacillin-Tazobactam"]),
+    (typing([("DHA-1", "bla")]), ["Amoxicillin-Clavulanate", "Ampicillin", "Cefotaxime", "Ceftazidime"]),
+    (typing([("CMY-2.v2^", "bla")]), ["Amoxicillin-Clavulanate", "Ampicillin", "Cefotaxime", "Ceftazidime"]),
+    (typing([("OXA-1", "bla")]), ["Amoxicillin-Clavulanate", "Ampicillin"]),
+    (typing([("OXA-1*", "bla")]), ["Amoxicillin-Clavulanate", "Ampicillin"]),
+    (typing([("OXA-181", "bla")]), ["Ampicillin"]),
+    (typing([("OXA-10", "bla")]), ["Ampicillin"]),
 ])
 def test_panel_prediction_table(data, expected):
     assert resistant(predict_panel(data)) == expected
+
+
+def test_intrinsic_ampc_does_not_change_the_panel():
+    data = {"resistance": {"esbl": "None", "carbapenemase": "None",
+                           "detailed_resistance": [{"gene": "DHA-1", "drug_class": "bla", "intrinsic": True}],
+                           "point_mutations": []}}
+    assert resistant(predict_panel(data)) == ["Ampicillin"]
 
 
 def test_unpolished_assembly_withholds_indel_mutations():
