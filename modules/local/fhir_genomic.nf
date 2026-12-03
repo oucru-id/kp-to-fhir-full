@@ -17,6 +17,7 @@ process FHIR_GENOMIC {
     if (!plasmid_json.toString().endsWith('NO_FILE')) args << "--plasmid_json ${plasmid_json}"
     if (!qc_json.toString().endsWith('NO_FILE')) args << "--qc_json ${qc_json}"
     if (!cgmlst_alleles.toString().endsWith('NO_FILE')) args << "--cgmlst_file ${cgmlst_alleles}"
+    args << "--min_cgmlst_call_rate ${params.qc_min_cgmlst_call_rate}"
     if (params.performer_org_id) args << "--performer_org_id '${params.performer_org_id}'"
     if (params.performer_org_name) args << "--performer_org_name '${params.performer_org_name}'"
     if (params.identifier_system_base) args << "--identifier_system_base '${params.identifier_system_base}'"

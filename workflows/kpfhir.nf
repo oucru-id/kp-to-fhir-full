@@ -7,6 +7,7 @@ include { PLASMID           } from '../subworkflows/local/plasmid'
 include { CGMLST            } from '../subworkflows/local/cgmlst'
 include { FHIR              } from '../subworkflows/local/fhir'
 include { PREPARE_ASSEMBLY  } from '../modules/local/prepare_assembly'
+include { ASSEMBLY_QC       } from '../modules/local/assembly_qc'
 include { MULTIQC           } from '../modules/local/multiqc'
 include { SAMPLE_REPORT     } from '../modules/local/sample_report'
 include { asFlag            } from '../subworkflows/local/utils_params'
@@ -149,6 +150,23 @@ workflow KPFHIR {
     TYPING(ch_assemblies)
     ch_versions = ch_versions.mix(TYPING.out.versions)
 
+    ch_read_qc = byId(ASSEMBLY_NANOPORE.out.coverage)
+        .join(byId(ASSEMBLY_NANOPORE.out.polish_status), failOnMismatch: true)
+        .map { id, coverage, status -> [id, [coverage, status, no_file]] }
+        .mix(byId(ASSEMBLY_ILLUMINA.out.fastp_json).map { id, json -> [id, ['NA', 'polished', json]] })
+    ASSEMBLY_QC(
+        TYPING.out.results.map { meta, table -> [meta.id, meta, table] }
+            .join(ch_read_qc, remainder: true)
+            .filter { row -> row[1] != null }
+            .map { row ->
+                def info = row[3] ?: ['NA', 'none', no_file]
+                [row[1], row[2], info[0], info[1], info[2]]
+            },
+        genome_bp,
+        genomeSizeBp(params.qc_min_genome_size.toString()),
+        genomeSizeBp(params.qc_max_genome_size.toString()))
+    ch_versions = ch_versions.mix(ASSEMBLY_QC.out.versions)
+
     ch_plasmid = channel.empty()
     if (asFlag(params.plasmid_analysis)) {
         PLASMID(ch_assemblies, TYPING.out.typing)
@@ -171,7 +189,7 @@ workflow KPFHIR {
 
     ch_extras = byId(TYPING.out.typing)
         .join(byId(ch_plasmid), remainder: true)
-        .join(byId(ASSEMBLY_NANOPORE.out.assembly_qc), remainder: true)
+        .join(byId(ASSEMBLY_QC.out.json), remainder: true)
         .filter { row -> row[1] != null }
     ch_meta = ch_assemblies.map { meta, _f -> [meta.id, meta] }
 

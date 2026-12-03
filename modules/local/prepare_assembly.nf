@@ -13,7 +13,11 @@ process PREPARE_ASSEMBLY {
 
     script:
     """
-    gzip -cdf ${fasta} > ${meta.id}_assembly.fasta
+    if [ "\$(head -c 2 ${fasta} | od -An -tx1 | tr -d ' \\n')" = "1f8b" ]; then
+        gzip -cd ${fasta} > ${meta.id}_assembly.fasta
+    else
+        cat ${fasta} > ${meta.id}_assembly.fasta
+    fi
     if ! head -c 1 ${meta.id}_assembly.fasta | grep -q '>'; then
         echo "ERROR: ${fasta.name} for sample ${meta.id} is not a FASTA file" >&2
         exit 1

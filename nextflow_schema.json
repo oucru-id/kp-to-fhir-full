@@ -79,6 +79,45 @@
                 }
             }
         },
+        "assembly_qc_options": {
+            "title": "Assembly QC",
+            "type": "object",
+            "fa_icon": "fas fa-clipboard-check",
+            "description": "Checks on every sample. A failed check sets the sequencing QC status to FAIL; a warning sets it to WARNING.",
+            "properties": {
+                "min_illumina_coverage": {
+                    "type": "number",
+                    "default": 30,
+                    "minimum": 0,
+                    "description": "Warn below this Illumina read coverage (bases after fastp divided by --genome_size)."
+                },
+                "qc_min_genome_size": {
+                    "type": "string",
+                    "default": "4.9m",
+                    "pattern": "^\\d+(\\.\\d+)?[kmgKMG]?$",
+                    "description": "Fail an assembly shorter than this."
+                },
+                "qc_max_genome_size": {
+                    "type": "string",
+                    "default": "6.4m",
+                    "pattern": "^\\d+(\\.\\d+)?[kmgKMG]?$",
+                    "description": "Fail an assembly longer than this (possible contamination or mixed culture)."
+                },
+                "qc_max_contigs": {
+                    "type": "integer",
+                    "default": 1000,
+                    "minimum": 1,
+                    "description": "Fail an assembly with more contigs than this."
+                },
+                "qc_min_cgmlst_call_rate": {
+                    "type": "number",
+                    "default": 90,
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "Fail a sample whose cgMLST call rate (%) is below this. Used only with --cgmlst_schema."
+                }
+            }
+        },
         "plasmid_options": {
             "title": "Plasmid analysis",
             "type": "object",
@@ -312,6 +351,9 @@
         },
         {
             "$ref": "#/$defs/assembly_options"
+        },
+        {
+            "$ref": "#/$defs/assembly_qc_options"
         },
         {
             "$ref": "#/$defs/plasmid_options"

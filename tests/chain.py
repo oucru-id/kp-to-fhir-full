@@ -30,7 +30,8 @@ def run_plasmid(sample, typing, outdir):
 
 def genomic_inputs(sample, workdir):
     typing = run_typing(sample, workdir)
-    args = ["--typing_json", typing, "--cgmlst_file", FIXTURES / "cgmlst" / "results_alleles.tsv"]
+    args = ["--typing_json", typing, "--cgmlst_file", FIXTURES / "cgmlst" / "results_alleles.tsv",
+            "--min_cgmlst_call_rate", "0"]
     if MANIFEST[sample]["plasmid"]:
         args += ["--plasmid_json", run_plasmid(sample, typing, workdir)]
     if MANIFEST[sample]["qc"]:

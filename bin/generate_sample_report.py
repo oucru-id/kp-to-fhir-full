@@ -97,9 +97,23 @@ SEQUENCING QC:
     min_text = f"{min_coverage:g}x" if min_coverage is not None else "unknown"
     section += f"Status: {qc_data.get('status', 'UNKNOWN')}\n"
     section += f"Platform: {qc_data.get('platform', 'unknown')}\n"
-    section += f"Estimated coverage: {coverage_text} (minimum {min_text})\n"
+    if qc_data.get('coverage_status') == 'NOT APPLICABLE':
+        section += "Estimated coverage: not applicable (submitted assembly)\n"
+    else:
+        section += f"Estimated coverage: {coverage_text} (minimum {min_text})\n"
     if qc_data.get('polishing'):
         section += f"Polishing: {qc_data.get('polishing_tool') or 'polishing'} {qc_data['polishing']}\n"
+    assembly = qc_data.get('assembly') or {}
+    if assembly.get('total_size') is not None:
+        line = f"Assembly: {assembly['total_size'] / 1e6:.2f} Mb"
+        if assembly.get('contig_count') is not None:
+            line += f" in {assembly['contig_count']} contigs"
+        if assembly.get('n50') is not None:
+            line += f" (N50 {assembly['n50']:,} bp)"
+        section += line + "\n"
+    if qc_data.get('species'):
+        match = f" ({qc_data['species_match']} match)" if qc_data.get('species_match') else ""
+        section += f"Species (Kleborate): {qc_data['species']}{match}\n"
     for warning in qc_data.get('warnings') or []:
         section += f"WARNING: {warning}\n"
     return section

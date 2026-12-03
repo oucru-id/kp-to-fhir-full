@@ -28,7 +28,8 @@ The results are HL7 FHIR R4 resources conforming to the
 - **cgMLST** with chewBBACA and the cgMLST.org *K. pneumoniae* sensu lato scheme (2,358 loci).
 - **QC**:
   - FastQC and fastp (Illumina) or NanoPlot (ONT), collected in MultiQC.
-  - For ONT, a read-coverage warning that is carried into the FHIR report.
+  - Assembly QC for every sample: species, assembly length, contig count, cgMLST call rate and
+    read coverage, carried into the FHIR report.
 - **PHI-free genomic FHIR by default**:
   - The genomic report refers to the patient by id only.
   - Clinical resources are built in a separate, optional step and joined to the genomic report in

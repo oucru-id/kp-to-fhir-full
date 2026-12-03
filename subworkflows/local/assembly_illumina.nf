@@ -20,6 +20,7 @@ workflow ASSEMBLY_ILLUMINA {
     emit:
     assembly = PILON.out.assembly
     qc       = FASTQC.out.zip
+    fastp_json = FASTP.out.json
     versions = FASTQC.out.versions.mix(FASTP.out.versions, SPADES.out.versions, BWA_MEM.out.versions,
                                        SAMTOOLS_SORT.out.versions, PILON.out.versions)
 }
