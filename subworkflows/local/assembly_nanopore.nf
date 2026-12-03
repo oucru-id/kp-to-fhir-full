@@ -2,7 +2,6 @@ include { CHOPPER       } from '../../modules/local/chopper'
 include { NANOPLOT      } from '../../modules/local/nanoplot'
 include { FLYE          } from '../../modules/local/flye'
 include { MEDAKA_POLISH } from '../../modules/local/medaka_polish'
-include { ASSEMBLY_QC   } from '../../modules/local/assembly_qc'
 include { asNumber      } from './utils_params'
 
 workflow ASSEMBLY_NANOPORE {
@@ -16,7 +15,6 @@ workflow ASSEMBLY_NANOPORE {
     NANOPLOT(CHOPPER.out.reads, genome_bp)
     FLYE(CHOPPER.out.reads)
     MEDAKA_POLISH(FLYE.out.assembly.join(CHOPPER.out.reads, failOnMismatch: true))
-    ASSEMBLY_QC(NANOPLOT.out.coverage.join(MEDAKA_POLISH.out.polish_status, failOnMismatch: true))
 
     MEDAKA_POLISH.out.polish_status
         .filter { _meta, status -> status != 'polished' }
@@ -33,8 +31,8 @@ workflow ASSEMBLY_NANOPORE {
 
     emit:
     assembly    = MEDAKA_POLISH.out.assembly
-    assembly_qc = ASSEMBLY_QC.out.json
+    coverage      = NANOPLOT.out.coverage
+    polish_status = MEDAKA_POLISH.out.polish_status
     qc          = NANOPLOT.out.qc.map { meta, stats, coverage_table -> [meta, [stats, coverage_table]] }
-    versions    = CHOPPER.out.versions.mix(NANOPLOT.out.versions, FLYE.out.versions, MEDAKA_POLISH.out.versions,
-                                           ASSEMBLY_QC.out.versions)
+    versions    = CHOPPER.out.versions.mix(NANOPLOT.out.versions, FLYE.out.versions, MEDAKA_POLISH.out.versions)
 }

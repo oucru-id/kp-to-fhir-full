@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.0.3]
+
+- **Assembly QC for every sample** (Illumina, Nanopore and FASTA), reported in the sequencing QC
+  Observation, the DiagnosticReport conclusion and the sample report:
+  - Kleborate's species and contig-stats modules: a species outside the *K. pneumoniae* species
+    complex fails, another complex member or a weak match warns;
+  - assembly length outside `--qc_min_genome_size` / `--qc_max_genome_size` (4.9-6.4 Mb) or more
+    than `--qc_max_contigs` (1,000) contigs fails;
+  - cgMLST call rate below `--qc_min_cgmlst_call_rate` (90%) fails;
+  - Illumina read coverage (bases after fastp / `--genome_size`) below `--min_illumina_coverage`
+    (30x) warns.
+- **Uncompressed FASTA input works in containers.** The BusyBox `gzip` in the container rejected
+  plain FASTA files ("invalid magic"); gzipped and plain files are now told apart first.
+
 ## [2.0.2]
 
 - **Plasmid AmpC** (*DHA*, *CMY*, *MOX*, *FOX*, *ACC*, *ACT*, *MIR*, *LAT*, *BIL*, *CFE*) predicts

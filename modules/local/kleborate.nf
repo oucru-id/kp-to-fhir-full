@@ -16,7 +16,7 @@ process KLEBORATE {
     mkdir -p kleborate_output
 
     kleborate -a ${assembly} \\
-              --modules klebsiella_pneumo_complex__mlst,klebsiella_pneumo_complex__amr,klebsiella_pneumo_complex__resistance_score,klebsiella_pneumo_complex__resistance_gene_count,klebsiella_pneumo_complex__resistance_class_count,klebsiella__ybst,klebsiella__cbst,klebsiella__abst,klebsiella__smst,klebsiella__rmst,klebsiella__rmpa2,klebsiella_pneumo_complex__virulence_score,klebsiella_pneumo_complex__kaptive,klebsiella_pneumo_complex__wzi \\
+              --modules enterobacterales__species,general__contig_stats,klebsiella_pneumo_complex__mlst,klebsiella_pneumo_complex__amr,klebsiella_pneumo_complex__resistance_score,klebsiella_pneumo_complex__resistance_gene_count,klebsiella_pneumo_complex__resistance_class_count,klebsiella__ybst,klebsiella__cbst,klebsiella__abst,klebsiella__smst,klebsiella__rmst,klebsiella__rmpa2,klebsiella_pneumo_complex__virulence_score,klebsiella_pneumo_complex__kaptive,klebsiella_pneumo_complex__wzi \\
               -o kleborate_output
 
     if [ -f kleborate_output/results.txt ]; then

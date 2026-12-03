@@ -10,6 +10,7 @@ workflow TYPING {
     PARSE_KLEBORATE(KLEBORATE.out.results)
 
     emit:
+    results  = KLEBORATE.out.results
     typing   = PARSE_KLEBORATE.out.typing
     lineage  = PARSE_KLEBORATE.out.lineage
     versions = KLEBORATE.out.versions.mix(PARSE_KLEBORATE.out.versions)

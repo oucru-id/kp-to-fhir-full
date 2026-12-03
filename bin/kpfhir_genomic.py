@@ -488,6 +488,16 @@ def build_plasmid_observations(ctx, plasmid_data, plasmid_members):
     return [summary] + observations
 
 
+def with_cgmlst_check(qc_data, cgmlst_info, min_call_rate):
+    rate = round(cgmlst_info['percentage'], 1)
+    checked = {**qc_data, 'cgmlst_call_rate': rate}
+    if rate < min_call_rate:
+        checked['warnings'] = list(qc_data.get('warnings') or []) + [
+            f"cgMLST call rate {rate:g}% is below {min_call_rate:g}%"]
+        checked['status'] = 'FAIL'
+    return checked
+
+
 def build_qc_observation(ctx, qc_data):
     status = qc_data.get('status', 'UNKNOWN')
     warnings = qc_data.get('warnings') or []
@@ -501,6 +511,15 @@ def build_qc_observation(ctx, qc_data):
         if qc_data.get('polishing_model'):
             polishing += f" ({qc_data['polishing_model']})"
         components.append(text_component("Assembly polishing", polishing))
+    assembly = qc_data.get('assembly') or {}
+    for label, key in [("Assembly length (bp)", 'total_size'), ("Contigs", 'contig_count'), ("N50 (bp)", 'n50')]:
+        if assembly.get(key) is not None:
+            components.append({"code": {"text": label}, "valueInteger": int(assembly[key])})
+    if qc_data.get('species'):
+        species = qc_data['species']
+        if qc_data.get('species_match'):
+            species += f" ({qc_data['species_match']} match)"
+        components.append(text_component("Species (Kleborate)", species))
     components.extend(text_component("Quality warning", warning) for warning in warnings)
 
     div_text = f"Sequencing QC: {status}"
@@ -843,6 +862,8 @@ def parse_args(argv=None):
     p.add_argument('--plasmid_json', help="this sample's <id>_plasmid.json from parse_plasmids.py")
     p.add_argument('--qc_json', help="this sample's <id>_assembly_qc.json from assembly_qc.py")
     p.add_argument('--cgmlst_file', help='chewBBACA results_alleles.tsv for the run')
+    p.add_argument('--min_cgmlst_call_rate', type=float, default=90,
+                   help='sequencing QC fails below this cgMLST call rate (%%)')
     p.add_argument('--fhir_profile', default='generic', choices=['generic', 'satusehat'])
     p.add_argument('--identifier_system_base', default=None,
                    help='base URI for business identifiers in the generic profile')
@@ -874,6 +895,8 @@ def main(argv=None):
         sys.exit(f"ERROR: {exc}")
     if args.cgmlst_file and cgmlst_info is None:
         print(f"WARNING: no cgMLST row for {args.sample_id} in {args.cgmlst_file}")
+    if qc_data is not None and cgmlst_info is not None:
+        qc_data = with_cgmlst_check(qc_data, cgmlst_info, args.min_cgmlst_call_rate)
     if qc_data and qc_data.get('polishing') == 'failed':
         typing_data, withheld = withhold_indel_mutations(typing_data)
         qc_data = {**qc_data, 'warnings': list(qc_data.get('warnings') or []) + [
