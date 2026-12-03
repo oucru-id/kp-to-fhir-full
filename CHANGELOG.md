@@ -11,8 +11,6 @@
   - cgMLST call rate below `--qc_min_cgmlst_call_rate` (90%) fails;
   - Illumina read coverage (bases after fastp / `--genome_size`) below `--min_illumina_coverage`
     (30x) warns.
-- **Uncompressed FASTA input works in containers.** The BusyBox `gzip` in the container rejected
-  plain FASTA files ("invalid magic"); gzipped and plain files are now told apart first.
 
 ## [2.0.2]
 
