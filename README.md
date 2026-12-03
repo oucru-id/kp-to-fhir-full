@@ -51,12 +51,6 @@ You need [Nextflow](https://www.nextflow.io/) ≥ 25.04 and **one** of the follo
 | `-profile conda` (or `mamba`) | pinned bioconda / conda-forge packages |
 | none | tools already on `PATH` |
 
-Notes for container runs:
-- The Python image has no `openpyxl`, so give `.xlsx` clinical metadata as CSV, or use
-  `-profile conda`.
-- medaka runs on the CPU in containers. It retries on the CPU if GPU inference fails.
-- medaka downloads its model (`--medaka_model`) on first use in each task, so Nanopore samples
-  need internet access.
 
 ## Quick start
 
@@ -137,19 +131,6 @@ these files, and the `fhir/clinical` and `fhir/bundle` outputs, out of version c
 A sample with no row in the patient table gets a genomic bundle only:
 - It is listed as `missing_clinical` in `fhir/bundle/link_summary.tsv`.
 - `--require_clinical` turns that into an error.
-
-### Upload
-
-Upload runs only when `--fhir_server_url` is given. It sends only linked bundles that passed
-validation. Credentials are Nextflow secrets, never parameters or files in the repository:
-
-```bash
-nextflow secrets set KPFHIR_CLIENT_ID     '<client id>'
-nextflow secrets set KPFHIR_CLIENT_SECRET '<client secret>'
-nextflow run . -profile docker --input samplesheet.csv --patient_metadata site/patients.csv \
-  --fhir_profile satusehat \
-  --fhir_server_url https://<server>/fhir --fhir_auth_url https://<sso>/realms/<realm>
-```
 
 ## Output structure
 
